@@ -2,7 +2,7 @@ import os  # it is a built in python library used to read env
 import json  # For reading/writing JSON files
 from typing import Annotated  # Add metadata to types
 from dotenv import load_dotenv  # Load variables from .env file
-from langchain_google_genai import ChatGoogleGenerativeAI  # Gemini model
+from langchain_groq import ChatGroq
 from langchain_tavily import TavilySearch  # Web search tool
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage  # Message types
 from langgraph.graph import StateGraph, END  # Graph workflow
@@ -80,21 +80,21 @@ class State(TypedDict):  # Graph state definition
 search_tool = TavilySearch(max_results=3)  # Create web search tool
 tools = [search_tool]  # Store tools in list
 
-models_to_try = [  # Gemini fallback models
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-2.0-flash-lite",
-    "gemini-flash-latest",
+models_to_try = [
+    "llama-3.3-70b-versatile",
+    "llama3-70b-8192",
+    "llama3-8b-8192",
+    "gemma2-9b-it",
 ]
 
 llm = None  # No model selected yet
 
 for model_name in models_to_try:  # Try models one by one
     try:
-        test_llm = ChatGoogleGenerativeAI(
-            model=model_name,  # Current model
-            temperature=0,  # Deterministic output
-            google_api_key=os.getenv("GOOGLE_API_KEY"),  # API key
+        test_llm = ChatGroq(
+            model=model_name,
+            temperature=0,
+            api_key=os.getenv("GROQ_API_KEY"),
         )
 
         test_llm.invoke(
@@ -232,11 +232,11 @@ while True:  # Infinite chat loop
             for model_name in models_to_try:  # Try fallback models
 
                 try:
-                    new_llm = ChatGoogleGenerativeAI(
+                    new_llm = ChatGroq(
                         model=model_name,
                         temperature=0,
-                        google_api_key=os.getenv("GOOGLE_API_KEY"),
-                    )  # Create new model
+                        api_key=os.getenv("GROQ_API_KEY"),
+                    ) # Create new model
 
                     new_llm.invoke("hi")  # Test model
 
